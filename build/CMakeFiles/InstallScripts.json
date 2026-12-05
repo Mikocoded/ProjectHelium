@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/miko/ProjectHelium/build/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

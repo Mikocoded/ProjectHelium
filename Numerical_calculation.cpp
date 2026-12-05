@@ -1,3 +1,10 @@
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <complex>
+#include <cmath>
+#include <QApplication>
+#include <QHBoxLayout>
 #include <QWidget>
 #include <QtDataVisualization/Q3DScatter>
 #include <QtDataVisualization/QScatter3DSeries>

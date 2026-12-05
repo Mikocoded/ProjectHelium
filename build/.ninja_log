@@ -1,8 +1,0 @@
-# ninja log v7
-8	71	1796506838984418596	scatter_autogen/timestamp	75a26905dc86a216
-8	71	1796506838984418596	scatter_autogen/mocs_compilation.cpp	75a26905dc86a216
-8	71	1796506838984418596	/home/miko/ProjectHelium/build/scatter_autogen/timestamp	75a26905dc86a216
-8	71	1796506838984418596	/home/miko/ProjectHelium/build/scatter_autogen/mocs_compilation.cpp	75a26905dc86a216
-97	132	1796506755769346800	CMakeFiles/scatter.dir/scatter_autogen/mocs_compilation.cpp.o	4e27d6e1510504bb
-98	6590	1796506755769972273	CMakeFiles/scatter.dir/Numerical_calculation.cpp.o	3d33afbf944f817c
-6592	7226	1796506762264126962	scatter	cd436cfe21d58df4
