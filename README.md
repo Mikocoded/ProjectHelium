@@ -1,6 +1,25 @@
 # ProjectHelium
 Calculator and plotter for probability distribution for helium ion in 3D that numerically calculates data and plots them in either C++ or Python enviroment. Implemented different orbitals manipulation as well as slider that allows to slice the atom to see whats inside.
 
+## Dependencies
+
+To build and run this project on Linux, install Qt 6 (Base and Data Visualization), OpenGL, and a C++ compiler:
+
+* **Fedora:**
+  ```bash
+  sudo dnf install gcc-c++ cmake qt6-qtbase-devel qt6-qtdatavis3d-devel libglvnd-devel
+  ```
+* **Ubuntu/Debian:**
+  ```bash
+  sudo apt update && sudo apt install build-essential cmake qt6-base-dev qt6-datavis3d-dev libglvnd-dev
+  ```
+* **Arch**
+  ```bash
+  sudo pacman -S base-devel cmake qt6-base qt6-datavis3d libglvnd
+  ```
+  
+  
+
 # Installation and setup
 
 First clone the repository:
