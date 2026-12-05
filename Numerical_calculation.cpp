@@ -1,10 +1,3 @@
-#include <iostream>
-#include <fstream>
-#include <vector>
-#include <complex>
-#include <cmath>
-#include <QApplication>
-#include <QHBoxLayout>
 #include <QWidget>
 #include <QtDataVisualization/Q3DScatter>
 #include <QtDataVisualization/QScatter3DSeries>
@@ -13,8 +6,11 @@
 #include <QColor>
 #include <QVector3D>
 #include <algorithm>
-#include <QtDataVisualization/Q3DTheme> 
+#include <QtDataVisualization/Q3DTheme>
 #include <random>
+#include <QSlider>
+#include <QLabel>
+#include <QVBoxLayout>
 
 using namespace std;
 
@@ -51,34 +47,72 @@ complex<double> sphericalHarmonic(int l, int m, double theta, double phi) {
     return Y;
 }
 
-double radialF(double r, double E, int l, double Z) {
-    double V = -Z / r;
+double radialF(double V, double r, double E, int l) {
     return 2.0 * (V - E) + l * (l + 1) / (r * r);
 }
 
-vector<double> numerovRadial(int Npoints, double h, double rmin, int l, double Z, double E) {
-    vector<double> u(Npoints, 0.0);
-    double kappa = sqrt(-2.0*E);
-    double rN1 = rmin + (Npoints-1)*h;
-    double rN2 = rmin + (Npoints-2)*h;
-    u[Npoints-1] = exp(-kappa*rN1);
-    u[Npoints-2] = exp(-kappa*rN2);
-
-    for (int i = Npoints-2; i >= 1; i--) {
-        double r_im1 = rmin + (i-1)*h;
-        double r_i   = rmin + i*h;
-        double r_ip1 = rmin + (i+1)*h;
-        double f_im1 = radialF(r_im1, E, l, Z);
-        double f_i   = radialF(r_i, E, l, Z);
-        double f_ip1 = radialF(r_ip1, E, l, Z);
-        double num = 2.0*(1.0 - 5.0/12.0*h*h*f_i)*u[i] - (1.0 + h*h/12.0*f_ip1)*u[i+1];
-        double den = 1.0 + h*h/12.0*f_im1;
-        u[i-1] = num/den;
-    }
-    return u;
+inline double numerovStep(double um, double u0, double Fm, double F0, double Fp, double h){
+    return (2.0*u0*(1 + 5.0/12.0*h*h*F0) - um*(1.0 - h*h/12.0*Fm))/(1.0 - h*h/12.0*Fp); 
 }
 
-QColor colormap(double t) { 
+int  numerovInt(const vector<double>& V, int l, double E, double h, double rmin, vector<double>& u, int iend) {
+    int nodes = 0;
+    u[0] = pow(rmin, l+1);
+    u[1] = pow(rmin +h, l+1);
+  
+    for (int i = 1; i < iend; i++) {
+        double r = rmin + i*h;
+        u[i+1] = numerovStep(u[i-1], u[i], radialF(V[i-1], r-h, E, l), radialF(V[i], r, E, l), radialF(V[i+1], r+h, E, l), h);
+        if (u[i + 1] * u[i] < 0) nodes++;
+    }
+    return nodes;
+  }
+
+double solveRadial(const vector<double>& V, int l, int nodes, double h, double rmin,
+                   double Elo, double Ehi, vector<double>& u) {
+    int N = V.size();
+    vector<double> tmp(N);
+    for (int it = 0; it < 100; it++) {
+        double E = 0.5 * (Elo + Ehi);
+        if (numerovInt(V, l, E, h, rmin, tmp, N - 1) > nodes) Ehi = E; else Elo = E;
+    }
+    double E = 0.5 * (Elo + Ehi);
+
+    int ic = N - 2;
+    while (ic > 2 && radialF(V[ic], rmin + ic * h, E, l) > 0) ic--;
+
+    numerovInt(V, l, E, h, rmin, u, ic);
+    vector<double> in(N);
+    in[N - 1] = 1e-10;
+    in[N - 2] = in[N - 1] * exp(sqrt(-2.0 * E) * h);
+    for (int i = N - 2; i >= 1; i--) {
+        double r = rmin + i * h;
+        in[i - 1] = numerovStep(in[i + 1], in[i],
+                                radialF(V[i + 1], r + h, E, l), radialF(V[i], r, E, l),
+                                radialF(V[i - 1], r - h, E, l), h);
+    }
+    double s = u[ic] / in[ic];
+    for (int i = ic + 1; i < N; i++) u[i] = in[i] * s;
+
+    double nrm = 0.0;
+    for (int i = 0; i < N; i++) nrm += u[i] * u[i] * h;
+    nrm = sqrt(nrm);
+    for (double& x : u) x /= nrm;
+    return E;
+}
+
+vector<double> hartree(const vector<double>& u, double h, double rmin) {
+    int N = u.size();
+    vector<double> VH(N), inner(N), outer(N);
+    double s = 0.0;
+    for (int i = 0; i < N; i++) { s += u[i] * u[i] * h; inner[i] = s; }
+    s = 0.0;
+    for (int i = N - 1; i >= 0; i--) { outer[i] = s; s += u[i] * u[i] / (rmin + i * h) * h; }
+    for (int i = 0; i < N; i++) VH[i] = inner[i] / (rmin + i * h) + outer[i];
+    return VH;
+}
+
+QColor colormap(double t) {
     static const double stops[5][3] = {
         {0, 0, 4}, {87, 16, 110}, {188, 55, 84}, {249, 142, 9}, {252, 255, 164}
     };
@@ -92,10 +126,10 @@ QColor colormap(double t) {
 
 
 int main(int argc, char *argv[]) {
-    int n = 3;        
-    int l = 2;        
-    int m = 1;          
-    double Z = 2;  
+    int n = 1;
+    int l = 0;
+    int m = 0;
+    double Z = 2.0;
 
     cout << "Specify quantum numbers" << endl;
     cout << "Principal quantum number (n):" << endl;
@@ -104,89 +138,88 @@ int main(int argc, char *argv[]) {
     cin >> l;
     cout << "Magnetic quantum number (m):" << endl;
     cin >> m;
-
-    if (l >= n || abs(m) > l) {
+    
+    if (n <0 || l<0 || m<0){
+        cerr << "Incorrect quantum number (required: n>0, l>0, m>0)\n";
+        return 1;
+    }
+    else if (l >= n || abs(m) > l) {
         cerr << "Incorrect quantum numbers (required: l<n, |m|<=l)\n";
         return 1;
     }
 
-    double E = -(Z * Z) / (2.0 * n * n);
 
     double rmin = 1e-4;
-    double rmax = 20.0 / Z * n * n;
-    int Nr = 1e5;
-    double h = (rmax - rmin) / (20*Nr - 1);
+    double rmax = 10.0 * n * n;
+    double h    = 0.01;
+    int    Nr   = int((rmax - rmin) / h) + 1;
 
-    vector<double> u = numerovRadial(Nr, h, rmin, l, Z, E);
+    vector<double> V(Nr), VH(Nr, 0.0), psi(Nr);
+    double E = 0.0, Eold = 1.0, J = 0.0, Etot = 0.0;
+    const double alpha = 0.9;
+    double Elo = -0.5 * Z * Z / (n * n) - 0.05;
+    bool converged = false;
 
-    double normConst = 0.0;
-    for (int i = 0; i < Nr; i++) normConst += u[i] * u[i] * h;
-    normConst = sqrt(normConst);
-    for (int i = 0; i < Nr; i++) u[i] /= normConst;
+    for (int it = 0; it < 300; it++) {
+        for (int i = 0; i < Nr; i++) V[i] = -Z / (rmin + i * h) + VH[i];
+        E = solveRadial(V, l, n - l - 1, h, rmin, Elo, -1e-6, psi);
+        vector<double> VHnew = hartree(psi, h, rmin);
+        J = 0.0;
+        for (int i = 0; i < Nr; i++) J += psi[i] * psi[i] * VHnew[i] * h;
+        Etot = 2.0 * E - J;
 
-    vector<double> R(Nr);
+        for (int i = 0; i < Nr; i++) VH[i] = alpha * VHnew[i] + (1.0 - alpha) * VH[i];
+        if (fabs(E - Eold) < 1e-10) { converged = true; cout << "SCF converged in " << it + 1 << " iterations\n"; break; }
+        Eold = E;
+    }
+    if (!converged) cout << "SCF did not converge\n";
+
+    vector<double> R(Nr), cdf(Nr);
+    double acc = 0.0, radInt = 0.0, Pcum = 0.0;
     for (int i = 0; i < Nr; i++) {
         double r = rmin + i * h;
-        R[i] = u[i] / r;
-    };
-
-    struct Pt { float x, y, z, prob; };
-    vector<Pt> pts;
-
-    int N = 1e5;
-
-    vector<double> cdf(Nr);
-    double acc = 0.0;
-    for (int i = 0; i < Nr; i++) {
-        double r = rmin + i * h;
-        acc += R[i] * R[i] * r * r;
+        R[i] = psi[i] / r;
+        acc += psi[i] * psi[i];
         cdf[i] = acc;
+        radInt += psi[i] * psi[i] * h;
+        if (r <= 1.0) Pcum += psi[i] * psi[i] * h;
     }
     for (double &c : cdf) c /= acc;
 
-
     double fmax = 0.0;
-    for (int i=0; i < 2000; i++){
-        double th = (i + 0.5) * M_PI/2000;
-        fmax = max(fmax, norm(sphericalHarmonic(l, m, th, 0.0))*sin(th));
+    for (int k = 0; k < 2000; k++) {
+        double th = (k + 0.5) * M_PI / 2000;
+        fmax = max(fmax, norm(sphericalHarmonic(l, m, th, 0.0)) * sin(th));
     }
 
-    double radInt = 0.0;
-    for (int i=0; i< Nr; i++){
-        double r = rmin + i * h;
-        radInt += R[i]*R[i]*r*r*h;
-    }
-    
     double angInt = 0.0;
-    double Nth=2000;
-    double dth = M_PI/Nth;
-    for (int k=0; k<Nth; k++){
-        double th = (k+0.5)*dth;
-        angInt += norm(sphericalHarmonic(l,m,th,0.0)) * sin(th) * dth * 2*M_PI;    
+    const int Nth = 2000;
+    double dth = M_PI / Nth;
+    for (int k = 0; k < Nth; k++) {
+        double th = (k + 0.5) * dth;
+        angInt += norm(sphericalHarmonic(l, m, th, 0.0)) * sin(th) * dth * 2.0 * M_PI;
     }
     double totalProb = radInt * angInt;
 
-    double Pcum = 0.0;
-    double r0 = 1.0;
-    for (int i=0; i < Nr; i++){
-        double r = rmin + i * h;
-        if (r>r0) break;
-        Pcum += R[i]*R[i]*r*r*h;
-    }
-
-
     cout.setf(ios::fixed);
     cout.precision(6);
-    cout << "=== Hydrogenlike model (He, one electron approximation) ===\n";
-    cout << "n=" << n << " l=" << l << " m=" << m << "  Z_eff=" << Z << "\n";
-    cout << "Energia E = " << E << " Hartree\n";
-    cout << "Entire probability sum (should be around 1.0): "
-    << totalProb << "\n\n";
-
+    cout << "=== Helium-like atom, restricted Hartree-Fock, both electrons in n=" << n
+         << " l=" << l << " m=" << m << " (Z=" << Z << ") ===\n";
+    cout << "Orbital energy eps = " << E << " Hartree\n";
+    cout << "Coulomb integral J = " << J << " Hartree\n";
+    cout << "Total energy       = " << Etot << " Hartree\n";
+    cout << "Normalization check (should be 1.0): " << totalProb << "\n";
     cout << "Probability of finding an electron in r < a0: " << Pcum << "\n\n";
+    double rmean = 0.0;
+    for (int i = 0; i < Nr; i++) rmean += psi[i] * psi[i] * (rmin + i * h) * h;
+    cout << "<r> = " << rmean << "\n";
 
     mt19937 rng(42);
     uniform_real_distribution<double> U(0.0, 1.0);
+
+    struct Pt { float x, y, z, prob; };
+    vector<Pt> pts;
+    int N = 1e5;
 
     double maxProb = 0.0;
     ofstream fout("HeProbability.csv");
@@ -221,18 +254,15 @@ int main(int argc, char *argv[]) {
     int vecsiz = pts.size();
     cout << vecsiz << endl;
 
-    int plotmaybe;
+    char plotmaybe;
 
-    cout << "Would you like to open Qt plot? (press 0)" << endl;
+    cout << "Would you like to open Qt plot? y/n?" << endl;
     cin >> plotmaybe;
 
-    if(plotmaybe == 0){
+    if(plotmaybe == 'y'){
         QApplication app(argc, argv);
 
         const int nBins = 24;     
-
-        vector<QScatterDataArray*> bins(nBins);
-        for (auto &b : bins) { b = new QScatterDataArray; }
 
         vector<float> pv;
         pv.reserve(pts.size());
@@ -245,43 +275,97 @@ int main(int argc, char *argv[]) {
 
         const double gamma = 0.4;
 
+        vector<vector<QVector3D>> binPts(nBins);
         float extent = 0.0f;
         for (const Pt &p : pts) {
             double t = pow(min(p.prob / pRef, 1.0), gamma);
             int b = min(int(t * nBins), nBins - 1);
-            bins[b]->append(QScatterDataItem(QVector3D(p.x, p.z, p.y)));
+            binPts[b].push_back(QVector3D(p.x, p.z, p.y));
             extent = max({extent, fabs(p.x), fabs(p.y), fabs(p.z)});
         }
 
+        pts.clear();
+        pts.shrink_to_fit();
+        extent *= 1.05f;
+
         auto *graph = new Q3DScatter();
         graph->setShadowQuality(QAbstract3DGraph::ShadowQualityNone);
-        graph->activeTheme()->setBackgroundEnabled(true);
-
-        graph->activeTheme()->setType(Q3DTheme::ThemeQt);
-        graph->activeTheme()->setWindowColor(Qt::black);
-        graph->activeTheme()->setBackgroundColor(Qt::black);
-
         graph->setAspectRatio(1.0);
         graph->setHorizontalAspectRatio(1.0);
 
+        graph->axisX()->setRange(-extent, extent);
+        graph->axisY()->setRange(-extent, extent);
+        graph->axisZ()->setRange(-extent, extent);
+        
+        graph->axisX()->setTitle("X");
+        graph->axisY()->setTitle("Z");
+        graph->axisZ()->setTitle("Y");
+
+        auto *theme = graph->activeTheme();
+        theme->setType(Q3DTheme::ThemeQt);   
+        theme->setWindowColor(Qt::white);
+        theme->setBackgroundColor(Qt::white);
+        theme->setBackgroundEnabled(false);    
+        theme->setGridEnabled(false);            
+
+        theme->setLabelBackgroundEnabled(false);
+        theme->setLabelBorderEnabled(false);
+        theme->setLabelTextColor(Qt::white);
+
+        graph->axisX()->setTitleVisible(false);
+        graph->axisY()->setTitleVisible(false);
+        graph->axisZ()->setTitleVisible(false);
+
+        vector<QScatter3DSeries*> seriesOf(nBins, nullptr);
         for (int b = 0; b < nBins; b++) {
-            if (bins[b]->isEmpty()) { delete bins[b]; continue; }
+            if (binPts[b].empty()) continue;
             auto *series = new QScatter3DSeries;
-            series->dataProxy()->resetArray(bins[b]); 
             series->setMesh(QAbstract3DSeries::MeshSphere);
             series->setItemSize(0.02f);
             series->setColorStyle(Q3DTheme::ColorStyleUniform);
-            series->setBaseColor(colormap((b + 0.5) / nBins));
+            series->setBaseColor(colormap(0.15 + 0.85 * (b + 0.5) / nBins));
             graph->addSeries(series);
+            seriesOf[b] = series;
         }
+
+        auto applyCut = [&](float cut) {
+            for (int b = 0; b < nBins; b++) {
+                if (!seriesOf[b]) continue;
+                auto *arr = new QScatterDataArray;
+                arr->reserve(int(binPts[b].size()));
+                for (const QVector3D &v : binPts[b])
+                    if (v.z() >= cut) arr->append(QScatterDataItem(v));
+                seriesOf[b]->dataProxy()->resetArray(arr); 
+            }
+        };
+
+        applyCut(-extent);
+      
+
+        const int steps = 200;
+        auto *slider = new QSlider(Qt::Horizontal);
+        slider->setRange(0, steps);
+        slider->setValue(0);
+        auto *label = new QLabel("Slicer: Y = 0");
+
+        QObject::connect(slider, &QSlider::valueChanged, [&](int v) {
+            float cut = -extent + 2.0f * extent * v / steps;
+            label->setText(QString("Slicer: Y <= %1").arg(cut, 0, 'f', 2));
+            applyCut(cut);
+        });
 
         QWidget *container = QWidget::createWindowContainer(graph);
         QWidget window;
         window.resize(1600, 1200);
         auto *layout = new QHBoxLayout(&window);
-        layout->addWidget(container);
+        layout->addWidget(container, 1);
+        layout->addWidget(label);
+        layout->addWidget(slider);
         window.show();
 
         return app.exec();
+    }
+    else {
+        return 0;
     }
 }

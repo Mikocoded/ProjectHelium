@@ -1,0 +1,14 @@
+[
+{
+  "directory": "/home/miko/ProjectHelium/build",
+  "command": "/usr/bin/g++ -DQT_CORE_LIB -DQT_DATAVISUALIZATION_LIB -DQT_GUI_LIB -DQT_OPENGL_LIB -DQT_WIDGETS_LIB -I/home/miko/ProjectHelium/build/scatter_autogen/include -isystem /usr/include/qt6/QtWidgets -isystem /usr/include/qt6 -isystem /usr/include/qt6/QtCore -isystem /usr/lib64/qt6/mkspecs/linux-g++ -isystem /usr/include/qt6/QtGui -isystem /usr/include/qt6/QtDataVisualization -isystem /usr/include/qt6/QtOpenGL -g -std=gnu++17 -o CMakeFiles/scatter.dir/scatter_autogen/mocs_compilation.cpp.o -c /home/miko/ProjectHelium/build/scatter_autogen/mocs_compilation.cpp",
+  "file": "/home/miko/ProjectHelium/build/scatter_autogen/mocs_compilation.cpp",
+  "output": "CMakeFiles/scatter.dir/scatter_autogen/mocs_compilation.cpp.o"
+},
+{
+  "directory": "/home/miko/ProjectHelium/build",
+  "command": "/usr/bin/g++ -DQT_CORE_LIB -DQT_DATAVISUALIZATION_LIB -DQT_GUI_LIB -DQT_OPENGL_LIB -DQT_WIDGETS_LIB -I/home/miko/ProjectHelium/build/scatter_autogen/include -isystem /usr/include/qt6/QtWidgets -isystem /usr/include/qt6 -isystem /usr/include/qt6/QtCore -isystem /usr/lib64/qt6/mkspecs/linux-g++ -isystem /usr/include/qt6/QtGui -isystem /usr/include/qt6/QtDataVisualization -isystem /usr/include/qt6/QtOpenGL -g -std=gnu++17 -o CMakeFiles/scatter.dir/Numerical_calculation.cpp.o -c /home/miko/ProjectHelium/Numerical_calculation.cpp",
+  "file": "/home/miko/ProjectHelium/Numerical_calculation.cpp",
+  "output": "CMakeFiles/scatter.dir/Numerical_calculation.cpp.o"
+}
+]
