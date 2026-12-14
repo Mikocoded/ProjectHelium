@@ -18,6 +18,7 @@
 #include <QSlider>
 #include <QLabel>
 #include <QVBoxLayout>
+#include <QPushButton>
 
 using namespace std;
 
@@ -163,7 +164,7 @@ int main(int argc, char *argv[]) {
 
     vector<double> V(Nr), VH(Nr, 0.0), psi(Nr);
     double E = 0.0, Eold = 1.0, J = 0.0, Etot = 0.0;
-    const double alpha = 0.9;
+    const double alpha = 0.85;
     double Elo = -0.5 * Z * Z / (n * n) - 0.05;
     bool converged = false;
 
@@ -223,11 +224,11 @@ int main(int argc, char *argv[]) {
 
     mt19937 rng(42);
     uniform_real_distribution<double> U(0.0, 1.0);
-
+    
     struct Pt { float x, y, z, prob; };
     vector<Pt> pts;
     int N = 1e5;
-
+    
     double maxProb = 0.0;
     ofstream fout("HeProbability.csv");
     fout << "x,y,z,prob,energy" << "\n";
@@ -247,7 +248,7 @@ int main(int argc, char *argv[]) {
         double Prob = R[i] * R[i] * norm(sphericalHarmonic(l, m, theta, phi));
         double x = r * sin(theta) * cos(phi);
         double y = r * sin(theta) * sin(phi);
-        double z = r * cos(theta);
+        double z = r * cos(theta); 
 
         pts.push_back({(float)x, (float)y, (float)z, (float)Prob});
         maxProb = max(maxProb, Prob);
@@ -294,6 +295,8 @@ int main(int argc, char *argv[]) {
         pts.clear();
         pts.shrink_to_fit();
         extent *= 1.05f;
+
+
 
         auto *graph = new Q3DScatter();
         graph->setShadowQuality(QAbstract3DGraph::ShadowQualityNone);
@@ -368,9 +371,20 @@ int main(int argc, char *argv[]) {
         layout->addWidget(container, 1);
         layout->addWidget(label);
         layout->addWidget(slider);
+
+        auto *ssBtn = new QPushButton("Zapisz zrzut ekranu");
+        QObject::connect(ssBtn, &QPushButton::clicked, [&](){
+          QImage img = graph->renderToImage(4, QSize(1500, 1100));
+          QString filename = QString("He_n%1_l%2_m%3.png").arg(n).arg(l).arg(m);
+          if (img.save(filename)) {
+            cout << "Zapisano wykres do " << filename.toStdString() << endl;
+          }
+        });
+
+        layout->addWidget(ssBtn);
         window.show();
 
-        return app.exec();
+         return app.exec();
     }
     else {
         return 0;
