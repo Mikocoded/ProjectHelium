@@ -1,4 +1,4 @@
-This is LuaHBTeX, Version 1.24.0 (TeX Live 2026)  (format=lualatex 2026.11.9)  15 DEC 2026 21:27
+This is LuaHBTeX, Version 1.24.0 (TeX Live 2026)  (format=lualatex 2026.11.9)  18 DEC 2026 11:54
  restricted system commands enabled.
 **Sprawozdanie_Mechanika_Kwantowa.tex
 (./Sprawozdanie_Mechanika_Kwantowa.tex
@@ -404,6 +404,7 @@ Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
 \@lastruleclass=\count308
 \@thisrulewidth=\dimen261
 )
+(/usr/local/texlive/2026/texmf-dist/tex/latex/braket/braket.sty)
 (/usr/local/texlive/2026/texmf-dist/tex/latex/l3backend/l3backend-luatex.def
 File: l3backend-luatex.def 2025-10-09 L3 backend support: PDF output (LuaTeX)
 \l__color_backend_stack_int=\count309
@@ -414,22 +415,22 @@ Package babel Info: 'polish' activates 'polish' shorthands.
 )
 \openout1 = Sprawozdanie_Mechanika_Kwantowa.aux
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
 
 (/usr/local/texlive/2026/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
@@ -494,18 +495,18 @@ Package caption Info: End \AtBeginDocument code.
 [1
 
 {/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
-[2] [3]
+[2]
 LaTeX Font Info:    Font shape `TU/lmtt/bx/n' in size <12> not available
-(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 159.
+(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 174.
 
-Overfull \hbox (7.04633pt too wide) in paragraph at lines 177--177
+Overfull \hbox (7.04633pt too wide) in paragraph at lines 192--192
 []\TU/lmr/bx/n/12 Po-szu-ki-wa-nie ener-gii wła-snej i zszy-wa-nie roz-wią-za
 ń (\TU/lmtt/b/n/12 numerovInt\TU/lmr/bx/n/12 , \TU/lmtt/b/n/12 solveRadial\TU/
 lmr/bx/n/12 ) 
  []
 
-
-Overfull \hbox (0.64717pt too wide) in paragraph at lines 186--189
+[3]
+Overfull \hbox (0.64717pt too wide) in paragraph at lines 201--204
 \TU/lmr/m/n/10 W punk-cie zwrotu $\OML/cmm/m/it/10 r[]$ \TU/lmr/m/n/10 roz-wi
 ą-za-nie jest ska-lo-wane tak aby była speł-niona cią-głość funk-cji $\O
 ML/cmm/m/it/10 s \OT1/cmr/m/n/10 = \OML/cmm/m/it/10 u[]\OT1/cmr/m/n/10 (\OML/cm
@@ -513,16 +514,17 @@ m/m/it/10 r[]\OT1/cmr/m/n/10 )\OML/cmm/m/it/10 =u[]\OT1/cmr/m/n/10 (\OML/cmm/m/
 it/10 r[]\OT1/cmr/m/n/10 )$\TU/lmr/m/n/10 .
  []
 
-[4] [5]
-<He_n3_l2_m0.png, id=36, 1129.21875pt x 828.09375pt>
+[4]
+<He_n3_l2_m0.png, id=33, 1129.21875pt x 828.09375pt>
 File: He_n3_l2_m0.png Graphic file (type png)
 <use He_n3_l2_m0.png>
-Package luatex.def Info: He_n3_l2_m0.png  used on input line 254.
+Package luatex.def Info: He_n3_l2_m0.png  used on input line 269.
 (luatex.def)             Requested size: 424.82523pt x 311.54524pt.
+ [5]
 <He_n3_l2_m0s.png, id=37, 1129.21875pt x 828.09375pt>
 File: He_n3_l2_m0s.png Graphic file (type png)
 <use He_n3_l2_m0s.png>
-Package luatex.def Info: He_n3_l2_m0s.png  used on input line 260.
+Package luatex.def Info: He_n3_l2_m0s.png  used on input line 275.
 (luatex.def)             Requested size: 424.82523pt x 311.54524pt.
  [6<./He_n3_l2_m0.png>] [7<./He_n3_l2_m0s.png>] [8]
 (./Sprawozdanie_Mechanika_Kwantowa.aux)
@@ -533,19 +535,19 @@ L3 programming layer <2026-01-19>
 )
 
 Here is how much of LuaTeX's memory you used:
- 6396 strings out of 476076
+ 6438 strings out of 476076
  100000,552014 words of node,token memory allocated
- 925 words of node memory still in use:
-   7 hlist, 2 vlist, 2 rule, 5 glue, 4 kern, 1 glyph, 136 attribute, 57 glue_spe
-c, 69 attribute_list, 1 write nodes
-   avail lists: 2:775,3:198,4:13,5:680,6:54,7:6889,8:64,9:781,10:11,11:712
- 28749 multiletter control sequences out of 65536+600000
+ 901 words of node memory still in use:
+   7 hlist, 2 vlist, 2 rule, 5 glue, 4 kern, 1 glyph, 128 attribute, 57 glue_spe
+c, 65 attribute_list, 1 write nodes
+   avail lists: 2:778,3:177,4:13,5:645,6:45,7:6776,8:64,9:774,10:11,11:712
+ 28786 multiletter control sequences out of 65536+600000
  52 fonts using 3706951 bytes
  70i,10n,75p,537b,339s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/share/texlive/texmf-dist/fonts/opentype/public/lm/lmmono10-regular.otf></u
-sr/share/texlive/texmf-dist/fonts/opentype/public/lm/lmroman10-bold.otf></usr/sh
-are/texlive/texmf-dist/fonts/opentype/public/lm/lmmonolt10-bold.otf></usr/share/
-texlive/texmf-dist/fonts/opentype/public/lm/lmroman7-regular.otf></usr/share/tex
+</usr/share/texlive/texmf-dist/fonts/opentype/public/lm/lmroman7-regular.otf></u
+sr/share/texlive/texmf-dist/fonts/opentype/public/lm/lmmono10-regular.otf></usr/
+share/texlive/texmf-dist/fonts/opentype/public/lm/lmroman10-bold.otf></usr/share
+/texlive/texmf-dist/fonts/opentype/public/lm/lmmonolt10-bold.otf></usr/share/tex
 live/texmf-dist/fonts/opentype/public/lm/lmroman12-bold.otf></usr/share/texlive/
 texmf-dist/fonts/opentype/public/lm/lmroman10-regular.otf></usr/share/texlive/te
 xmf-dist/fonts/opentype/public/lm/lmroman12-regular.otf></usr/share/texlive/texm
@@ -560,7 +562,7 @@ nts/type1/public/amsfonts/cm/cmr10.pfb></usr/local/texlive/2026/texmf-dist/fonts
 e1/public/amsfonts/cm/cmr7.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/p
 ublic/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/pub
 lic/amsfonts/cm/cmsy7.pfb>
-Output written on Sprawozdanie_Mechanika_Kwantowa.pdf (8 pages, 863666 bytes).
+Output written on Sprawozdanie_Mechanika_Kwantowa.pdf (8 pages, 859678 bytes).
 
 PDF statistics: 127 PDF objects out of 1000 (max. 8388607)
  80 compressed objects within 1 object stream

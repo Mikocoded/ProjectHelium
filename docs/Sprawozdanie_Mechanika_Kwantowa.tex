@@ -11,6 +11,7 @@
 \usepackage{array}
 \usepackage{tabularx}
 \usepackage{booktabs}
+\usepackage{braket}
 
 \title{Program numerycznego wyznaczania orbitali elektronowych w atomie helu na bazie całkowania Numerova oraz obliczania energii Hartree-Focka z uwzględnieniem zjawiska ekranowania}
 \author{Mikołaj Suszek}
@@ -49,6 +50,8 @@
 		\left[ (1-x^2)\frac{d^2}{dx^2} - 2x\frac{d}{dx} + l(l+1) - \frac{m^2}{1-x^2} \right] P_l^m(x) = 0
 	\end{equation}
 	
+	\subsection{Metoda Numerova}
+	
 	Po podstawieniu zredukowanej funkcji radialnej $u(r) = r R(r)$ znika człon z pierwszą pochodną po promieniu, a równanie radialne sprowadza się do postaci:
 	\begin{equation}
 		\frac{d^2 u(r)}{dr^2} = F(r)\,u(r), \qquad \text{gdzie} \quad F(r) = 2\bigl(V(r) - E\bigr) + \frac{l(l+1)}{r^2}
@@ -58,101 +61,113 @@
 		u_{i+1}\left(1 - \frac{h^2}{12}F_{i+1}\right) = 2u_i\left(1 + \frac{5h^2}{12}F_i\right) - u_{i-1}\left(1 - \frac{h^2}{12}F_{i-1}\right) + \mathcal{O}(h^6)
 	\end{equation}
 	
-	W celu uwzględnienia odpychania elektrostatycznego między elektronami w atomie helu ($Z = 2$) z oboma elektronami na jednym orbitalu ($(nlm)^2$) zastosowano ograniczoną metodę Hartree--Focka (RHF) w przybliżeniu pola centralnego. Każdy elektron porusza się w potencjale jądra oraz potencjale Hartree $V_H(r)$ wytwarzanym przez chmurę ładunku drugiego elektronu:
+	\subsection{Metoda Hartree-Focka (HF)}
+	
+	W celu uwzględnienia odpychania elektrostatycznego między elektronami w atomie helu ($Z = 2$) z oboma elektronami na jednym orbitalu ($(nlm)^2$) zastosowano ograniczoną metodę Hartree-Focka (RHF) w przybliżeniu pola centralnego.
+	
+	Metoda Hartree-Focka to wariacyjna metoda przybliżania energii całkowitej układu, iteracyjnie minimalizując energię orbitalu. Służy ona do modelowania cząsteczek wieloelektronowych i wyliczania ich charakterystycznych wielkości jak energia całkowita, energia orbitalna czy nawet kształt orbitalu. Dzięki niej w dobrym przybliżeniu można symulować takie modele.
+	
+	Równanie falowe które opisuje system $N$ elektronów
+	
+	\begin{equation}
+		\hat{H}\Phi(x_1, x_2, ..., x_N) = E_{tot}\Phi(x_1, x_2, ..., x_N)
+		\label{Shro}
+	\end{equation} 
+	
+	opisuje hamiltonian składający się z części dla jednego elektronu oraz części przybliżenia wieloelektronowego.
+	
+	\begin{equation}
+		\hat{H} = \sum_{i=1}^N\hat{h_i} + \sum_{i=1}^{N}\sum_{j>i}^N \frac{1}{|r_i-r_j|}
+	\end{equation}
+	
+	gdzie operator jednoelektronowy $\hat{h}_i$ to
+	
+	\begin{equation}
+		\hat{h}_i = -\frac{1}{2}\nabla^2_i - \frac{Z}{r_i}
+		\label{h}
+	\end{equation}
+	
+	Jednak to fakt istnienia drugiego członu $\frac{1}{|r_i-r_j|}$ sprawia, że do równania \eqref{Shro} nie można zastosować metody rozdzielania zmiennych, a więc nie ma rozwiązania analitycznego.
+	
+	Metoda Hartree-Focka to metoda wariacyjna, a więc przybliża funkcję falową minimalizując funkcjonał energii $E_{tot}[\psi]$, gdzie argumentem jest funkcja falowa pojedynczego orbitalu. Samą całkowitą funkcję falową przybliża się wyznacznikami Slatera.
+	
+	\begin{equation}
+		\Phi(x_1, x_2, ..., x_N) = \frac{1}{\sqrt{N!}}
+		\begin{vmatrix}
+			\xi_1(x_1) & \xi_2(x_1) & ... & \xi_N(x_1) \\
+			\xi_1(x_2) & \xi_2(x_2) & ... & \xi_N(x_2) \\
+			\vdots & \vdots & \ddots & \vdots \\
+			\xi_1(x_N) & \xi_2(x_N) & ... & \xi_N(x_N) \\
+		\end{vmatrix}
+	\end{equation}
+	
+	Gdzie funkcja $\xi(x)$ to iloczyn funkcji falowej orbitalu oraz funkcji spinowej $\xi_i(x) = \psi_i(r)\sigma_i(s)$
+	
+	\subsection{Przybliżenie dwuelektronowe}
+	
+	Hel posiada dwa elektrony, a przy założeniu że oba są na tym samym orbitalu (metoda ograniczona Hartree-Focka RHF), czyli posiadamy dwie funkcje falowe oraz dwie spinowe (gdzie spiny muszą być przeciwne wg. zasady Pauliego) otrzymujemy następujący wyznacznik Slatera:
+	
+	\begin{equation}
+		\Phi(x_1,x_2) = \frac{1}{\sqrt{2}}
+		\begin{vmatrix}
+			\psi(r_1)\alpha(1) & \psi(r_1)\beta(1) \\
+			\psi(r_2)\alpha(2) & \psi(r_2)\beta(2) \\
+		\end{vmatrix} = \psi(r_1)\psi(r_2)\frac{1}{\sqrt{2}}\left [ \alpha(1)\beta(2) - \beta(1)\alpha(2) \right ]
+	\end{equation}
+	
+	Przy takim założeniu energia całkowita $E_{tot}[\psi] = \bra{\Phi}\hat{H}\ket{\Phi}$ wyniesie:
+	
+	\begin{equation}
+		E_{tot}[\psi] = 2 \int \psi^*(r_1) \hat{h}(r_1) \psi(r_1) d^3r_1 + \int \int \frac{|\psi(r_1)|^2| \psi(r_2)|^2}{|r_1-r_2|} d^3r_1d^3r_2 = 2h_{11} + J
+	\end{equation}
+	
+	Gdzie czynnik $h_{11}$ to całka odpowiadająca polu jednoelektronowemu, a $J$ to całka kulombowska, która uwzględnia klasyczne odpychanie elektrostatyczne między elektronami.
+	
+	Następnie tworząc funkcjonał do wariowania z więzem całkowania prawdopodobieństwa do 1 ($\int |\psi|^2 d^3r = 1$)
+	
+	\begin{equation}
+		L[\psi] = E_{tot}[\psi] - 2\varepsilon \left ( \int |\psi(r)|^2 d^3r - 1 \right )
+	\end{equation}	
+	
+	Gdzie w tym przypadku mnożnikiem Lagrange'a jest $2\varepsilon$, a sam $\varepsilon$ nazywany jest energią orbitalną. A więc dla $\delta L = 0$ dostajemy równanie:
+	
+	\begin{equation}
+		\delta L = 2 \int \delta \psi^*(r_1) \left [ \hat{h}(r_1) + \int \frac{|\psi(r_2)|^2}{|r_1-r_2|} d^3r_2 - \varepsilon  \right ]\psi(r_1)d^3r_1 = 0
+	\end{equation} 
+	
+	A skoro $\delta \psi^*(r_1)$ jest dowolne całe wyrażenie w nawiasie kwadratowym musi być równe 0.
+	
+	\begin{equation}
+		\left [ \hat{h}(r_1) + \int \frac{|\psi(r_2)|^2}{|r_1-r_2|} d^3r_2 - \varepsilon  \right ]\psi(r_1) = 0 
+	\end{equation} 	
+	
+	Podstawiając $V_H(r_1) = \int \frac{|\psi(r_2)|^2}{|r_1-r_2|} d^3r $ i wstawiając wyrażenie \eqref{h} otrzymujemy równanie Hartree-Focka:
+	
+	\begin{equation}
+		\left [ -\frac{1}{2}\nabla^2_1 - \frac{Z}{r_1} + V_H(r_1) \right ] \psi(r_1) = \varepsilon \psi(r_1)
+	\end{equation}
+	
+	Gdzie 
+	
+	\begin{equation}
+		-\frac{1}{2}\nabla^2_1 - \frac{Z}{r_1} + V_H(r_1) = \hat{F}
+	\end{equation}
+	
+	to operator Focka ($\hat{F}$).
+	
+	Każdy elektron porusza się w potencjale jądra oraz w naszym potencjale Hartree $V_H(r)$ wytwarzanym przez chmurę ładunku drugiego elektronu:
+	
+	
 	\begin{equation}
 		V(r) = -\frac{Z}{r} + V_H(r)
 	\end{equation}
-	Potencjał Hartree wyraża się całką kulombowską, którą po uśrednieniu po kątach rozbija się na wkład od ładunku wewnątrz sfery o promieniu $r$ oraz powłok leżących na zewnątrz ($r' > r$):
+	
+	Sam potencjał Hartree natomiast, aby nie całkować po całej przestrzeni, po uśrednieniu po kątach rozbija się na wkład od ładunku wewnątrz sfery o promieniu $r$ oraz powłok leżących na zewnątrz ($r' > r$):
+	
 	\begin{equation}
 		V_H(r) = \int \frac{|\psi(\mathbf{r}')|^2}{|\mathbf{r}-\mathbf{r}'|}\,d^3r' = \frac{1}{r}\int_0^r |u(r')|^2\,dr' + \int_r^\infty \frac{|u(r')|^2}{r'}\,dr'
 	\end{equation}
 	Ponieważ potencjał $V_H(r)$ zależy od szukanej funkcji falowej $u(r)$, równanie jest nieliniowe i rozwiązywane metodą pola samouzgodnionego (SCF) aż do osiągnięcia zbieżności energii orbitalnej $\varepsilon$.
-	
-	\section{Metoda Hartree-Focka}
-	
-	\subsection{Problem wielu elektronów}
-	
-	Stacjonarne równanie Schrödingera dla układu $N$ elektronów poruszających się w polu kulombowskim jądra o ładunku $Z$ w jednostkach atomowych ma postać \cite{Cam}:
-	\begin{equation}
-		\hat{H}\Phi(\mathbf{x}_1, \mathbf{x}_2, \dots, \mathbf{x}_N) = E_{\text{tot}}\Phi(\mathbf{x}_1, \mathbf{x}_2, \dots, \mathbf{x}_N)
-	\end{equation}
-	gdzie $\mathbf{x}_i = (\mathbf{r}_i, s_i)$ oznacza współrzędne przestrzenne i spinowe kolejnych elektronów. Natomiast hamiltonian układu składa się z operatorów dla jednego elektronu oraz członu uwzględniającego odpychanie się tych elektronów:
-	\begin{equation}
-		\hat{H} = \sum_{i=1}^{N} \hat{h}(i) + \sum_{i=1}^{N}\sum_{j>i}^{N} \frac{1}{|\mathbf{r}_i - \mathbf{r}_j|}, \qquad \hat{h}(i) = -\frac{1}{2}\nabla_i^2 - \frac{Z}{r_i}
-	\end{equation}
-	Obecność członów $1/|\mathbf{r}_i - \mathbf{r}_j|$ sprawia, że równanie (9) dla $N \ge 2$ nie daje się rozdzielić na niezależne równania jednoelektronowe i nie posiada rozwiązania analitycznego.
-	
-	Metoda Hartree--Focka (HF) jest wariacyjną metodą, w której wieloelektronową funkcję falową przybliża się pojedynczym wyznacznikiem Slatera zbudowanym z ortonormalnych iloczynów funkcji falowej orbitalu i funkcji spinu elektronu $\chi_i(\mathbf{x}) = \psi_i(\mathbf{r})\sigma_i(s)$:
-	\begin{equation}
-		\Phi(\mathbf{x}_1, \dots, \mathbf{x}_N) = \frac{1}{\sqrt{N!}}
-		\begin{vmatrix}
-			\chi_1(\mathbf{x}_1) & \chi_2(\mathbf{x}_1) & \cdots & \chi_N(\mathbf{x}_1) \\
-			\chi_1(\mathbf{x}_2) & \chi_2(\mathbf{x}_2) & \cdots & \chi_N(\mathbf{x}_2) \\
-			\vdots & \vdots & \ddots & \vdots \\
-			\chi_1(\mathbf{x}_N) & \chi_2(\mathbf{x}_N) & \cdots & \chi_N(\mathbf{x}_N)
-		\end{vmatrix}
-	\end{equation}
-	Postać wyznacznikowa sprawia, że funkcja falowa jest antysymetryczna (względem zamiany dowolnych dwóch elektronów), a więc spełnia zasadę Pauliego. Fizycznie oznacza to zastąpienie chwilowego oddziaływania między elektronami przez uśrednione pole elektryczne wytworzone przez pozostałe elektrony (przybliżenie elektronów niezależnych).
-	
-	\subsection{Wyprowadzenie równania Focka dla helu}
-	
-	Dla dwuelektronowego atomu helu ($N = 2$, $Z = 2$) w stanie zamkniętopowłokowym (ograniczona metoda Hartree--Focka, RHF) oba elektrony zajmują ten sam orbital $\psi(\mathbf{r})$ lecz z przeciwnymi funkcjami spinowymi $\alpha$ i $\beta$. Wyznacznik Slatera (11) przyjmuje wówczas postać:
-	\begin{equation}
-		\Phi(\mathbf{x}_1, \mathbf{x}_2) = \frac{1}{\sqrt{2}}
-		\begin{vmatrix}
-			\psi(\mathbf{r}_1)\alpha(1) & \psi(\mathbf{r}_1)\beta(1) \\
-			\psi(\mathbf{r}_2)\alpha(2) & \psi(\mathbf{r}_2)\beta(2)
-		\end{vmatrix}
-		= \psi(\mathbf{r}_1)\psi(\mathbf{r}_2)\,\frac{1}{\sqrt{2}}\bigl[\alpha(1)\beta(2) - \beta(1)\alpha(2)\bigr]
-	\end{equation}
-	
-	Przy założeniu unormowania orbitalu $\langle \psi | \psi \rangle = \int |\psi(\mathbf{r})|^2\,d^3r = 1$ oraz ortonormalności funkcji spinowych, wartość oczekiwana energii całkowitej $E_{\text{tot}}[\psi] = \langle \Phi | \hat{H} | \Phi \rangle$ wynosi:
-	\begin{equation}
-		E_{\text{tot}}[\psi] = 2\int \psi^*(\mathbf{r})\,\hat{h}(\mathbf{r})\,\psi(\mathbf{r})\,d^3r + \iint \frac{|\psi(\mathbf{r}_1)|^2 |\psi(\mathbf{r}_2)|^2}{|\mathbf{r}_1 - \mathbf{r}_2|}\,d^3r_1\,d^3r_2 = 2h_{11} + J
-	\end{equation}
-	gdzie $h_{11}$ jest całką energii kinetycznej dla jednego elektronu i przyciągania przez jądro, natomiast $J$ to całka kulombowska opisująca klasyczne odpychanie elektrostatyczne dwóch chmur ładunku. W ogólnym przypadku energia dwuelektronowa zawiera również człon wymienny $K_{ij}$, jednak dla dwóch elektronów o przeciwnych spinach całka po spinach zeruje ten wyraz, natomiast oddziaływanie elektronu z samym sobą znosi się ($J_{11} - K_{11} = 0$).
-	
-	Zgodnie z zasadą wariacyjną optymalny orbital $\psi(\mathbf{r})$ minimalizuje funkcjonał energii $E_{\text{tot}}[\psi]$ przy więzie $\int |\psi(\mathbf{r})|^2\,d^3r = 1$. Wprowadzając mnożnik Lagrange'a $2\varepsilon$, tworzy się funkcjonał:
-	\begin{equation}
-		\mathcal{L}[\psi] = E_{\text{tot}}[\psi] - 2\varepsilon\left(\int |\psi(\mathbf{r})|^2\,d^3r - 1\right)
-	\end{equation}
-	Warunek $\delta\mathcal{L} = 0$ względem dowolnej wariacji $\delta\psi^*(\mathbf{r}_1)$ prowadzi do równania:
-	\begin{equation}
-		\delta\mathcal{L} = 2\int \delta\psi^*(\mathbf{r}_1) \left[ \hat{h}(\mathbf{r}_1) + \int \frac{|\psi(\mathbf{r}_2)|^2}{|\mathbf{r}_1 - \mathbf{r}_2|}\,d^3r_2 - \varepsilon \right] \psi(\mathbf{r}_1)\,d^3r_1 = 0
-	\end{equation}
-	Ponieważ wariacja $\delta\psi^*(\mathbf{r}_1)$ jest dowolna, wyrażenie w nawiasie kwadratowym musi zniknąć. A więc otrzymujemy równanie Hartree--Focka:
-	\begin{equation}
-		\hat{F}\,\psi(\mathbf{r}_1) = \left[ -\frac{1}{2}\nabla_1^2 - \frac{Z}{r_1} + V_H(\mathbf{r}_1) \right] \psi(\mathbf{r}_1) = \varepsilon\,\psi(\mathbf{r}_1)
-	\end{equation}
-	gdzie $\hat{F}$ oznacza operator Focka, $\varepsilon$ jest energią orbitalną, a $V_H(\mathbf{r}_1)$ to potencjał Hartree wytwarzany przez drugi elektron:
-	\begin{equation}
-		V_H(\mathbf{r}_1) = \int \frac{|\psi(\mathbf{r}_2)|^2}{|\mathbf{r}_1 - \mathbf{r}_2|}\,d^3r_2
-	\end{equation}
-	Mnożąc równanie (16) przez $\psi^*(\mathbf{r}_1)$ i całkując po przestrzeni, uzyskujemy $\varepsilon = h_{11} + J$. Dlatego też widać w porównaniu ze wzorem (13), dlaczego energia całkowita układu nie jest zwykłą sumą energii orbitalnych, lecz:
-	\begin{equation}
-		E_{\text{tot}} = 2\varepsilon - J
-	\end{equation}
-	Odjęcie jednej całki $J$ eliminuje podwójne zliczenie energii odpychania między elektronami, która wchodzi do energii orbitalnej $\varepsilon$ dla każdego z elektronów.
-	
-	\subsection{Metoda pola samouzgodnionego (SCF)}
-	
-	Równanie (16) jest nieliniowym zagadnieniem własnym, ponieważ operator Focka $\hat{F}[\psi]$ zależy od szukanej funkcji falowej $\psi$. W celu separacji zmiennych we współrzędnych sferycznych stosuje się przybliżenie pola centralnego, zastępując potencjał $V_H(\mathbf{r})$ jego średnią sferyczną:
-	\begin{equation}
-		V_H(r) = \frac{1}{r}\int_0^r |u(r')|^2\,dr' + \int_r^\infty \frac{|u(r')|^2}{r'}\,dr'
-	\end{equation}
-	gdzie $u(r) = r R(r)$ to zredukowana funkcja radialna. Pierwszy składnik odpowiada ładunkowi zamkniętemu wewnątrz sfery o promieniu $r$ (z prawa Gaussa), a drugi wkładowi od powłok leżących na zewnątrz ($r' > r$). Dzięki temu całkowity potencjał efektywny ma symetrię sferyczną:
-	\begin{equation}
-		V(r) = -\frac{Z}{r} + V_H(r)
-	\end{equation}
-	
-	Układ równań (16)--(20) rozwiązuje się iteracyjnie metodą pola samouzgodnionego (SCF):
-	Przyjmuje się początkowe przybliżenie potencjału ekranującego $V_H^{(0)}(r) = 0$ (rozwiązanie wodoropodobne).
-	
-	
-	Rozwiązuje się radialne równanie Schrödingera dla aktualnego potencjału $V^{(k)}(r) = -Z/r + V_H^{(k)}(r)$, uzyskując nową funkcję falową $u^{(k)}(r)$ oraz energię orbitalną $\varepsilon^{(k)}$.
-	
-	
-	Z gęstości radialnej $|u^{(k)}(r)|^2$ wyznacza się zaktualizowany potencjał $V_{H,\text{new}}^{(k)}(r)$ ze wzoru (19), miesza go z potencjałem z poprzedniego kroku w celu stłumienia oscylacji ($V_H^{(k+1)} = \alpha V_{H,\text{new}}^{(k)} + (1-\alpha)V_H^{(k)}$) i powtarza procedurę aż do uzyskania samouzgodnienia pola ($|\varepsilon^{(k)} - \varepsilon^{(k-1)}| < 10^{-10}\text{ Ha}$).
 	
 	\section{Analiza algorytmu i kodu}
 	
@@ -177,18 +192,18 @@
 	\subsection{Poszukiwanie energii własnej i zszywanie rozwiązań (\texttt{numerovInt}, \texttt{solveRadial})}
 	Wyznaczenie orbitalu radialnego dla zadanej liczby węzłów radialnych $n_r = n - l - 1$ przebiega w trzech etapach:
 	
-		 Funkcja \texttt{numerovInt} całkuje równanie od $r_{\min} = 10^{-4}$ w górę, zaczynając z zachowania się funkcji  $u(r) \sim r^{l+1}$ blisko jądra, i zlicza zmiany znaku funkcji ($u_{i+1}u_i < 0$). Wykorzystano twierdzenie Sturma, które twierdzi, że liczba węzłów rośnie z energią $E$. W 100 iteracjach bisekcji przedział $[E_{\text{lo}}, E_{\text{hi}}]$ jest zawężany tak, aby uzyskać dokładnie $n_r$ węzłów.
-		 
-		 
-		 Samo całkowanie w przód w obszarze klasycznie zabronionym ($F(r) > 0$) jest niestabilne numerycznie, dlatego program wyznacza zewnętrzny punkt zwrotu $r_{i_c}$ (gdzie $F(r_{i_c}) \approx 0$), całkuje $u_{\text{out}}$ w przód na przedziale $[r_{\min}, r_{i_c}]$, a następnie całkuje $u_{\text{in}}$ wstecz od $r_{\max}$ do $r_{i_c}$ z warunkiem zaniku wykładniczego:
-		\begin{equation}
-			u_{N-2} = u_{N-1}\exp\!\left(\sqrt{-2E}\,h\right)
-		\end{equation}
-		W punkcie zwrotu $r_{i_c}$ rozwiązanie jest skalowane tak aby była spełniona ciągłość funkcji $s = u_{\text{out}}(r_{i_c}) / u_{\text{in}}(r_{i_c})$.
-		Otrzymana funkcja jest normowana numerycznie metodą prostokątów:
-		\begin{equation}
-			u(r) \leftarrow \frac{u(r)}{\sqrt{\sum_{i=0}^{N-1} u_i^2\,h}}
-		\end{equation}
+	Funkcja \texttt{numerovInt} całkuje równanie od $r_{\min} = 10^{-4}$ w górę, zaczynając z zachowania się funkcji  $u(r) \sim r^{l+1}$ blisko jądra, i zlicza zmiany znaku funkcji ($u_{i+1}u_i < 0$). Wykorzystano twierdzenie Sturma, które twierdzi, że liczba węzłów rośnie z energią $E$. W 100 iteracjach bisekcji przedział $[E_{\text{lo}}, E_{\text{hi}}]$ jest zawężany tak, aby uzyskać dokładnie $n_r$ węzłów.
+	
+	
+	Samo całkowanie w przód w obszarze klasycznie zabronionym ($F(r) > 0$) jest niestabilne numerycznie, dlatego program wyznacza zewnętrzny punkt zwrotu $r_{i_c}$ (gdzie $F(r_{i_c}) \approx 0$), całkuje $u_{\text{out}}$ w przód na przedziale $[r_{\min}, r_{i_c}]$, a następnie całkuje $u_{\text{in}}$ wstecz od $r_{\max}$ do $r_{i_c}$ z warunkiem zaniku wykładniczego:
+	\begin{equation}
+		u_{N-2} = u_{N-1}\exp\!\left(\sqrt{-2E}\,h\right)
+	\end{equation}
+	W punkcie zwrotu $r_{i_c}$ rozwiązanie jest skalowane tak aby była spełniona ciągłość funkcji $s = u_{\text{out}}(r_{i_c}) / u_{\text{in}}(r_{i_c})$.
+	Otrzymana funkcja jest normowana numerycznie metodą prostokątów:
+	\begin{equation}
+		u(r) \leftarrow \frac{u(r)}{\sqrt{\sum_{i=0}^{N-1} u_i^2\,h}}
+	\end{equation}
 	
 	\subsection{Iteracyjna pętla pola samouzgodnionego SCF (\texttt{hartree}, \texttt{main})}
 	Procedura SCF w funkcji \texttt{main} realizuje następujący schemat iteracyjny (indeks $k$ oznacza numer iteracji):
@@ -236,7 +251,7 @@
 	\begin{itemize}
 		\item Liczbę iteracji i potwierdzenie zbieżności.
 		\item Energię orbitalną.
-		\item Wynik całki kulumbowskiej.
+		\item Wynik całki kulombowskiej.
 		\item Całkowitą energię.
 		\item Sprawdzenie normowania (sumowania się prawdopodobieństwa do 1).
 		\item Prawdopodobieństwo znalezienia elektronu w promieniu Bohra.
@@ -278,7 +293,7 @@
 			\toprule
 			Wielkość & $\varepsilon$ & $E_{tot}$ & $\langle r \rangle$ \\ \midrule
 			wartość SCF  & -0.917922 & -2.861601 & 0.927301 \\ \midrule
-			wartość $He^+$ & -2.0 & -2.0 & 0.75 \\ \bottomrule
+			wartość $\mathrm{He}^+$ & -2.0 & -2.0 & 0.75 \\ \bottomrule
 		\end{tabular}
 		\caption{Porównanie wyników modelu dwuelektronowego z jonem helu.}
 		\label{tab}
