@@ -1,0 +1,351 @@
+\documentclass{article}
+\usepackage{graphicx} 
+\usepackage{mathtools}
+\usepackage[polish]{babel}
+\usepackage{caption}
+\captionsetup[table]{justification=raggedright, singlelinecheck=false}
+\usepackage[left=2.5cm,top=2.5cm,bottom=2.5cm,right=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{polski}
+\usepackage{float}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{braket}
+
+\title{Program numerycznego wyznaczania orbitali elektronowych w atomie helu na bazie całkowania Numerova oraz obliczania energii Hartree-Focka z uwzględnieniem zjawiska ekranowania}
+\author{Mikołaj Suszek}
+\date{Grudzień 2026}
+
+
+\begin{document}
+	\maketitle
+	
+	Politechnika Gdańska,
+	
+	Wydział FTiMS,
+	
+	Fizyka Techniczna
+	
+	\section{Wstęp teoretyczny}
+	
+	Program rozwiązuje stacjonarne równanie Schrödingera w jednostkach atomowych ($\hbar = m_e = e = 4\pi\varepsilon_0 = 1$) dla elektronu poruszającego się w symetrycznym sferycznie potencjale $V(r)$:
+	\begin{equation}
+		\left[ -\frac{1}{2}\nabla^2 + V(r) \right] \Psi(r,\theta,\phi) = E\Psi(r,\theta,\phi)
+	\end{equation}
+	Ze względu na symetrię sferyczną potencjału funkcję falową rozdziela się na część kątową oraz radialną:
+	\begin{equation}
+		\Psi(r,\theta,\phi) = R(r)\,Y_l^m(\theta,\phi)
+	\end{equation}
+	Część kątową stanowią znormalizowane harmoniki sferyczne $Y_l^m(\theta,\phi)$:
+	\begin{equation}
+		Y_l^m(\theta, \phi) = 
+		\begin{cases}
+			\sqrt{\dfrac{2l+1}{4\pi}\dfrac{(l-m)!}{(l+m)!}}\, P_l^m(\cos\theta)\, e^{im\phi}, & \text{dla } m \ge 0 \\[10pt]
+			(-1)^{|m|}\left(Y_l^{|m|}(\theta, \phi)\right)^*, & \text{dla } m < 0
+		\end{cases}
+	\end{equation}
+	gdzie $P_l^m(x)$ to stowarzyszone funkcje Legendre'a będące rozwiązaniami równania różniczkowego:
+	\begin{equation}
+		\left[ (1-x^2)\frac{d^2}{dx^2} - 2x\frac{d}{dx} + l(l+1) - \frac{m^2}{1-x^2} \right] P_l^m(x) = 0
+	\end{equation}
+	
+	\subsection{Metoda Numerova}
+	
+	Po podstawieniu zredukowanej funkcji radialnej $u(r) = r R(r)$ znika człon z pierwszą pochodną po promieniu, a równanie radialne sprowadza się do postaci:
+	\begin{equation}
+		\frac{d^2 u(r)}{dr^2} = F(r)\,u(r), \qquad \text{gdzie} \quad F(r) = 2\bigl(V(r) - E\bigr) + \frac{l(l+1)}{r^2}
+	\end{equation}
+	Równanie tego typu ($y''(x) = -g(x)y(x) + s(x)$, tutaj dla $g(r) = -F(r)$ oraz $s(r) = 0$) program całkuje algorytmem Numerova na równomiernej siatce o kroku $h$:
+	\begin{equation}
+		u_{i+1}\left(1 - \frac{h^2}{12}F_{i+1}\right) = 2u_i\left(1 + \frac{5h^2}{12}F_i\right) - u_{i-1}\left(1 - \frac{h^2}{12}F_{i-1}\right) + \mathcal{O}(h^6)
+	\end{equation}
+	
+	\subsection{Metoda Hartree-Focka (HF)}
+	
+	W celu uwzględnienia odpychania elektrostatycznego między elektronami w atomie helu ($Z = 2$) z oboma elektronami na jednym orbitalu ($(nlm)^2$) zastosowano ograniczoną metodę Hartree-Focka (RHF) w przybliżeniu pola centralnego.
+	
+	Metoda Hartree-Focka to wariacyjna metoda przybliżania energii całkowitej układu, iteracyjnie minimalizując energię orbitalu. Służy ona do modelowania cząsteczek wieloelektronowych i wyliczania ich charakterystycznych wielkości jak energia całkowita, energia orbitalna czy nawet kształt orbitalu. Dzięki niej w dobrym przybliżeniu można symulować takie modele.
+	
+	Równanie falowe które opisuje system $N$ elektronów
+	
+	\begin{equation}
+		\hat{H}\Phi(x_1, x_2, ..., x_N) = E_{tot}\Phi(x_1, x_2, ..., x_N)
+		\label{Shro}
+	\end{equation} 
+	
+	opisuje hamiltonian składający się z części dla jednego elektronu oraz części przybliżenia wieloelektronowego.
+	
+	\begin{equation}
+		\hat{H} = \sum_{i=1}^N\hat{h_i} + \sum_{i=1}^{N}\sum_{j>i}^N \frac{1}{|r_i-r_j|}
+	\end{equation}
+	
+	gdzie operator jednoelektronowy $\hat{h}_i$ to
+	
+	\begin{equation}
+		\hat{h}_i = -\frac{1}{2}\nabla^2_i - \frac{Z}{r_i}
+		\label{h}
+	\end{equation}
+	
+	Jednak to fakt istnienia drugiego członu $\frac{1}{|r_i-r_j|}$ sprawia, że do równania \eqref{Shro} nie można zastosować metody rozdzielania zmiennych, a więc nie ma rozwiązania analitycznego.
+	
+	Metoda Hartree-Focka to metoda wariacyjna, a więc przybliża funkcję falową minimalizując funkcjonał energii $E_{tot}[\psi]$, gdzie argumentem jest funkcja falowa pojedynczego orbitalu. Samą całkowitą funkcję falową przybliża się wyznacznikami Slatera.
+	
+	\begin{equation}
+		\Phi(x_1, x_2, ..., x_N) = \frac{1}{\sqrt{N!}}
+		\begin{vmatrix}
+			\xi_1(x_1) & \xi_2(x_1) & ... & \xi_N(x_1) \\
+			\xi_1(x_2) & \xi_2(x_2) & ... & \xi_N(x_2) \\
+			\vdots & \vdots & \ddots & \vdots \\
+			\xi_1(x_N) & \xi_2(x_N) & ... & \xi_N(x_N) \\
+		\end{vmatrix}
+	\end{equation}
+	
+	Gdzie funkcja $\xi(x)$ to iloczyn funkcji falowej orbitalu oraz funkcji spinowej $\xi_i(x) = \psi_i(r)\sigma_i(s)$
+	
+	\subsection{Przybliżenie dwuelektronowe}
+	
+	Hel posiada dwa elektrony, a przy założeniu że oba są na tym samym orbitalu (metoda ograniczona Hartree-Focka RHF), czyli posiadamy dwie funkcje falowe oraz dwie spinowe (gdzie spiny muszą być przeciwne wg. zasady Pauliego) otrzymujemy następujący wyznacznik Slatera:
+	
+	\begin{equation}
+		\Phi(x_1,x_2) = \frac{1}{\sqrt{2}}
+		\begin{vmatrix}
+			\psi(r_1)\alpha(1) & \psi(r_1)\beta(1) \\
+			\psi(r_2)\alpha(2) & \psi(r_2)\beta(2) \\
+		\end{vmatrix} = \psi(r_1)\psi(r_2)\frac{1}{\sqrt{2}}\left [ \alpha(1)\beta(2) - \beta(1)\alpha(2) \right ]
+	\end{equation}
+	
+	Przy takim założeniu energia całkowita $E_{tot}[\psi] = \bra{\Phi}\hat{H}\ket{\Phi}$ wyniesie:
+	
+	\begin{equation}
+		E_{tot}[\psi] = 2 \int \psi^*(r_1) \hat{h}(r_1) \psi(r_1) d^3r_1 + \int \int \frac{|\psi(r_1)|^2| \psi(r_2)|^2}{|r_1-r_2|} d^3r_1d^3r_2 = 2h_{11} + J
+	\end{equation}
+	
+	Gdzie czynnik $h_{11}$ to całka odpowiadająca polu jednoelektronowemu, a $J$ to całka kulombowska, która uwzględnia klasyczne odpychanie elektrostatyczne między elektronami.
+	
+	Następnie tworząc funkcjonał do wariowania z więzem całkowania prawdopodobieństwa do 1 ($\int |\psi|^2 d^3r = 1$)
+	
+	\begin{equation}
+		L[\psi] = E_{tot}[\psi] - 2\varepsilon \left ( \int |\psi(r)|^2 d^3r - 1 \right )
+	\end{equation}	
+	
+	Gdzie w tym przypadku mnożnikiem Lagrange'a jest $2\varepsilon$, a sam $\varepsilon$ nazywany jest energią orbitalną. A więc dla $\delta L = 0$ dostajemy równanie:
+	
+	\begin{equation}
+		\delta L = 2 \int \delta \psi^*(r_1) \left [ \hat{h}(r_1) + \int \frac{|\psi(r_2)|^2}{|r_1-r_2|} d^3r_2 - \varepsilon  \right ]\psi(r_1)d^3r_1 = 0
+	\end{equation} 
+	
+	A skoro $\delta \psi^*(r_1)$ jest dowolne całe wyrażenie w nawiasie kwadratowym musi być równe 0.
+	
+	\begin{equation}
+		\left [ \hat{h}(r_1) + \int \frac{|\psi(r_2)|^2}{|r_1-r_2|} d^3r_2 - \varepsilon  \right ]\psi(r_1) = 0 
+	\end{equation} 	
+	
+	Podstawiając $V_H(r_1) = \int \frac{|\psi(r_2)|^2}{|r_1-r_2|} d^3r $ i wstawiając wyrażenie \eqref{h} otrzymujemy równanie Hartree-Focka:
+	
+	\begin{equation}
+		\left [ -\frac{1}{2}\nabla^2_1 - \frac{Z}{r_1} + V_H(r_1) \right ] \psi(r_1) = \varepsilon \psi(r_1)
+	\end{equation}
+	
+	Gdzie 
+	
+	\begin{equation}
+		-\frac{1}{2}\nabla^2_1 - \frac{Z}{r_1} + V_H(r_1) = \hat{F}
+	\end{equation}
+	
+	to operator Focka ($\hat{F}$).
+	
+	Każdy elektron porusza się w potencjale jądra oraz w naszym potencjale Hartree $V_H(r)$ wytwarzanym przez chmurę ładunku drugiego elektronu:
+	
+	
+	\begin{equation}
+		V(r) = -\frac{Z}{r} + V_H(r)
+	\end{equation}
+	
+	Sam potencjał Hartree natomiast, aby nie całkować po całej przestrzeni, po uśrednieniu po kątach rozbija się na wkład od ładunku wewnątrz sfery o promieniu $r$ oraz powłok leżących na zewnątrz ($r' > r$):
+	
+	\begin{equation}
+		V_H(r) = \int \frac{|\psi(\mathbf{r}')|^2}{|\mathbf{r}-\mathbf{r}'|}\,d^3r' = \frac{1}{r}\int_0^r |u(r')|^2\,dr' + \int_r^\infty \frac{|u(r')|^2}{r'}\,dr'
+	\end{equation}
+	Ponieważ potencjał $V_H(r)$ zależy od szukanej funkcji falowej $u(r)$, równanie jest nieliniowe i rozwiązywane metodą pola samouzgodnionego (SCF) aż do osiągnięcia zbieżności energii orbitalnej $\varepsilon$.
+	
+	\section{Analiza algorytmu i kodu}
+	
+	\subsection{Wyznaczanie harmonik sferycznych (\texttt{assocLegendre}, \texttt{sphericalHarmonic})}
+	Wartości stowarzyszonych wielomianów Legendre'a $P_l^m(x)$ dla $m \ge 0$ i $x = \cos\theta$ obliczane są rekurencyjnie w trzech krokach:
+	\begin{enumerate}
+		\item \textbf{Warunek brzegowy dla $l = m$:}
+		\begin{equation}
+			P_m^m(x) = (-1)^m (2m-1)!! \left(1 - x^2\right)^{m/2}
+		\end{equation}
+		\item \textbf{Przejście do $l = m + 1$:}
+		\begin{equation}
+			P_{m+1}^m(x) = x(2m + 1)P_m^m(x)
+		\end{equation}
+		\item \textbf{Relacja rekurencyjna dla $l \ge m + 2$:}
+		\begin{equation}
+			P_l^m(x) = \frac{(2l - 1)x\,P_{l-1}^m(x) - (l + m - 1)P_{l-2}^m(x)}{l - m}
+		\end{equation}
+	\end{enumerate}
+	Następnie funkcja \texttt{sphericalHarmonic} mnoży $P_l^{|m|}(\cos\theta)$ przez stałą normalizacyjną (wykorzystując funkcję gamma Eulera $\Gamma(k+1) = k!$) oraz czynnik fazowy $e^{i|m|\phi}$.
+	
+	\subsection{Poszukiwanie energii własnej i zszywanie rozwiązań (\texttt{numerovInt}, \texttt{solveRadial})}
+	Wyznaczenie orbitalu radialnego dla zadanej liczby węzłów radialnych $n_r = n - l - 1$ przebiega w trzech etapach:
+	
+	Funkcja \texttt{numerovInt} całkuje równanie od $r_{\min} = 10^{-4}$ w górę, zaczynając z zachowania się funkcji  $u(r) \sim r^{l+1}$ blisko jądra, i zlicza zmiany znaku funkcji ($u_{i+1}u_i < 0$). Wykorzystano twierdzenie Sturma, które twierdzi, że liczba węzłów rośnie z energią $E$. W 100 iteracjach bisekcji przedział $[E_{\text{lo}}, E_{\text{hi}}]$ jest zawężany tak, aby uzyskać dokładnie $n_r$ węzłów.
+	
+	
+	Samo całkowanie w przód w obszarze klasycznie zabronionym ($F(r) > 0$) jest niestabilne numerycznie, dlatego program wyznacza zewnętrzny punkt zwrotu $r_{i_c}$ (gdzie $F(r_{i_c}) \approx 0$), całkuje $u_{\text{out}}$ w przód na przedziale $[r_{\min}, r_{i_c}]$, a następnie całkuje $u_{\text{in}}$ wstecz od $r_{\max}$ do $r_{i_c}$ z warunkiem zaniku wykładniczego:
+	\begin{equation}
+		u_{N-2} = u_{N-1}\exp\!\left(\sqrt{-2E}\,h\right)
+	\end{equation}
+	W punkcie zwrotu $r_{i_c}$ rozwiązanie jest skalowane tak aby była spełniona ciągłość funkcji $s = u_{\text{out}}(r_{i_c}) / u_{\text{in}}(r_{i_c})$.
+	Otrzymana funkcja jest normowana numerycznie metodą prostokątów:
+	\begin{equation}
+		u(r) \leftarrow \frac{u(r)}{\sqrt{\sum_{i=0}^{N-1} u_i^2\,h}}
+	\end{equation}
+	
+	\subsection{Iteracyjna pętla pola samouzgodnionego SCF (\texttt{hartree}, \texttt{main})}
+	Procedura SCF w funkcji \texttt{main} realizuje następujący schemat iteracyjny (indeks $k$ oznacza numer iteracji):
+	\begin{enumerate}
+		\item \textbf{Inicjalizacja:} Przyjęcie zerowego potencjału odpychania $V_H^{(0)}(r) = 0$ (rozwiązanie wodoropodobne).
+		\item \textbf{Rozwiązanie zagadnienia własnego:} Wyznaczenie energii orbitalnej $\varepsilon^{(k)}$ oraz funkcji falowej $u^{(k)}(r)$ dla potencjału $V^{(k)}(r) = -Z/r + V_H^{(k)}(r)$ za pomocą \texttt{solveRadial}.
+		\item \textbf{Aktualizacja potencjału Hartree:} Obliczenie nowego potencjału $V_{H,\text{new}}^{(k)}(r)$ z gęstości $|u^{(k)}(r)|^2$ w funkcji \texttt{hartree} poprzez dwie sumy (od $0$ do $r_i$ oraz od $r_{\max}$ do $r_i$).
+		\item \textbf{Energia całkowita układu:} Wyznaczenie całki kulombowskiej $J$ oraz energii całkowitej $E_{\text{tot}}$ (odjęcie jednego $J$ eliminuje podwójne zliczenie odpychania międzyelektronowego zawartego w sumie $2\varepsilon$):
+		\begin{equation}
+			J^{(k)} = \int_{r_{\min}}^{r_{\max}} \left|u^{(k)}(r)\right|^2 V_{H,\text{new}}^{(k)}(r)\,dr, \qquad E_{\text{tot}}^{(k)} = 2\varepsilon^{(k)} - J^{(k)}
+		\end{equation}
+		\item \textbf{Mieszanie liniowe i test zbieżności:} W celu stłumienia oscylacji potencjału między kolejnymi krokami stosuje się mieszanie liniowe ze współczynnikiem $\alpha = 0.9$:
+		\begin{equation}
+			V_H^{(k+1)}(r) = \alpha\, V_{H,\text{new}}^{(k)}(r) + (1 - \alpha)\, V_H^{(k)}(r)
+		\end{equation}
+		Obliczenia przerywane są po spełnieniu warunku $|\varepsilon^{(k)} - \varepsilon^{(k-1)}| < 10^{-10}\text{ Ha}$.
+	\end{enumerate}
+	
+	\subsection{Próbkowanie gęstości prawdopodobieństwa 3D (metoda Monte Carlo)}
+	W celu wizualizacji chmury elektronowej program generuje $N = 10^5$ punktów z rozkładu $|\Psi(r,\theta,\phi)|^2 r^2 \sin\theta$:
+	\begin{itemize}
+		\item promień $r$ losowany jest metodą odwracania dystrybuanty (CDF) na bazie skumulowanej gęstości radialnej $\sum |u_i|^2$,
+		\item kąt biegunowy $\theta \in [0,\pi]$ losowany jest metodą eliminacji (acceptance--rejection) z gęstości $p(\theta) \propto |Y_l^m(\theta,0)|^2 \sin\theta$,
+		\item kąt azymutalny $\phi \in [0, 2\pi)$ losowany jest z rozkładu jednostajnego (ponieważ $|e^{im\phi}|^2 = 1$).
+	\end{itemize}
+	
+	\section{Funkcjonalność kodu}
+	
+	\subsection{Zbieranie danych wejściowych}
+	
+	Kod wymaga podania wartości liczb kwantowych:
+	
+	\begin{enumerate}
+		\item Głównej liczby kwantowej ($n$).
+		\item Pobocznej liczby kwantowej ($l$).
+		\item Magnetycznej liczby kwantowej ($m$).
+	\end{enumerate}
+	
+	Program ma wbudowaną obsługę wyjątków przy zbieraniu danych wejściowych i sprawdza, czy liczba jest całkowita oraz czy ma odpowiednią wartość fizyczną.
+	
+	\subsection{Wyświetlanie danych atomowych}
+	
+	Program po zakończeniu pracy wyświetli w terminalu wielkości takie jak:
+	
+	\begin{itemize}
+		\item Liczbę iteracji i potwierdzenie zbieżności.
+		\item Energię orbitalną.
+		\item Wynik całki kulombowskiej.
+		\item Całkowitą energię.
+		\item Sprawdzenie normowania (sumowania się prawdopodobieństwa do 1).
+		\item Prawdopodobieństwo znalezienia elektronu w promieniu Bohra.
+		\item Średni promień chmury pod względem gęstości prawdopodobieństwa.
+	\end{itemize}
+	
+	\subsection{Wykres w Qt}
+	
+	Program następnie pyta, czy wyrysować wykres w środowisku Qt. Wykres posiada obsługę przekroju chmury elektronowej, aby widać było rozkład gęstości prawdopodobieństwa w środku orbitalu. Funkcja przekroju używa suwaka, który aktualizuje się na bieżąco. Dodatkowo istnieje przycisk zrzutu ekranu, który pozwala zapisać aktualny wykres w formacie .png.
+	
+	Poniżej znajdują się wyrysowane wykresy w środowisku Qt. Wybrano orbital 3d, aby lepiej zaprezentować funkcjonalność widoku przekroju.
+	
+	\begin{figure}[H]
+		\centering 
+		\includegraphics[width=0.9\linewidth]{He_n3_l2_m0.png}
+		\caption{Wykres w środowisku Qt orbitalu 3d. Wykres jest tworzony za pomocą klasy Q3DScatter, który rysuje obliczone punkty jako pojedyncze kształty.}
+	\end{figure}
+	
+	\begin{figure}[H]
+		\centering 
+		\includegraphics[width=0.9\linewidth]{He_n3_l2_m0s.png}
+		\caption{Przekrój poprzeczny orbitalu 3d. Program posiada suwak, dzięki któremu można w czasie rzeczywistym zobaczyć dowolny przekrój wzdłuż osi Y}
+	\end{figure}
+	
+	\subsection{Wykres w Pythonie (PyVista)}
+	
+	
+	Jako dodatkowy element istnieje możliwość zmiany środowisk i wyrysowanie wykresu w PyVista. W tym środowisku oprócz rodzaju wykresu scatter można również wyrysować metodą volume, która tworzy siatkę i rysuje pewną objętość jako chmurę zamiast porozrzucanych obiektów. 
+	
+	Program w Pythonie pyta o rodzaj wykresu (lokalny bądź internetowy) oraz typ (scatter lub volume). W przypadku lokalnego wykresu, tak samo jak w środowisku Qt, zaimplementowano suwak służący do widoku przekroju chmury elektronowej. 
+	
+	\section{Wyniki numerycznego wyznaczenia podstawowych wielkości orbitalu}
+	
+	Kod wyliczył następujące wielkości dla orbitalu 1s$^2$:
+	
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{@{}llll@{}}
+			\toprule
+			Wielkość & $\varepsilon$ & $E_{tot}$ & $\langle r \rangle$ \\ \midrule
+			wartość SCF  & -0.917922 & -2.861601 & 0.927301 \\ \midrule
+			wartość $\mathrm{He}^+$ & -2.0 & -2.0 & 0.75 \\ \bottomrule
+		\end{tabular}
+		\caption{Porównanie wyników modelu dwuelektronowego z jonem helu.}
+		\label{tab}
+	\end{table}
+	
+	
+	\section{Podsumowanie i wnioski}
+	
+	Zastosowanie metody H-F pozwala z dobrym przybliżeniem symulować orbitale elektronowe, włączając oddziaływania elektrostatyczne między elektronami. Metoda ta w takiej postaci lub uwzględniającej więcej czynników jest wykorzystywana nawet w profesjonalnych symulacjach większych cząsteczek. 
+	
+	Bezpośredni efekt zastosowania tej metody widać w porównaniu średnich promieni orbitalu w zależności, czy metoda została użyta bądź nie. Wartość wyznaczona takiego promienia do wartości dla jonu jednoelektronowego różni się o ok. 20\%. Energia orbitalna natomiast różni się aż o 54\%, a energia całkowita o 30\%.
+	
+	Jeśli chodzi o energię orbitalną, jej teoretyczna wartość modelu dwu elektronowego to \cite{Fish}:
+	
+	\begin{equation}
+		\varepsilon_{1s} = -0.91796.
+	\end{equation}
+	
+	Co pokrywa się z wynikiem uzyskanym (Tabela \ref{tab}) do 4. miejsca po przecinku. Natomiast energia całkowita dla tego dwuelektronowego stanu podstawowego 1s$^2$ w teorii powinna wynieść \cite{Fish}:
+	
+	\begin{equation}
+		E_{tot,1s} = -2.861681.
+	\end{equation}
+	
+	Co również pokrywa się do 4. miejsca po przecinku.
+	
+	\section{Jak i do czego użyłem sztucznej inteligencji}
+	
+	Sztuczna inteligencja została użyta w procesie tworzenia programu do okazjonalnego szukania błędu w kodzie i poprawek.
+	
+	\textbf{Użyte AI: Claude Sonnet 5.5} (claude.ai)
+	
+	Dodatkowo w procesie tworzenia sprawozdania sztuczna inteligencja została użyta do wyszukiwania informacji oraz źródeł i poprawek ortograficznych.
+	
+	\textbf{Użyte AI: Gemini Hydrogen} (gemini.google.com)
+	
+	\section{Moje wnioski ze współpracy z SI}
+	
+	Przez ostatnie lata sztuczna inteligencja poprawiła swoje zdolności i w teraźniejszych czasach korzystanie ze sztucznej inteligencji do mniej ważnych bądź żmudnych prac diametralnie poprawia efektywność pracy. 
+	
+	SI bardzo szybko wyłapuje błędy w kodzie bądź w pisowni, których znalezienie mogłoby zająć dłuższą chwilę. Podobnie z wyszukiwaniem źródeł bądź informacji. Zaletą sztucznej inteligencji jest właśnie szybkość wykonywania pewnych żmudnych prac, poprawiając efektywność. Nie miałem z nią problemów w postaci nieporozumień ani nie zauważyłem żadnych błędów w jej rozumowaniu. Pod względem jakości dostarczonych informacji nie mam zastrzeżeń.
+	
+	Moim zdaniem sztuczna inteligencja jest przydatna w wielu sferach, lecz nie powinna być wykorzystywana do wszystkiego. Staram się używać jej wyłącznie aby zwiększyć swoją efektywność lecz bez większego jej wkładu w samą pracę. 
+	
+	\section{Załączniki}
+	
+	Link do repozytorium: https://github.com/Mikocoded/ProjectHelium
+	
+	\begin{thebibliography}{10}
+		\bibitem{Fish} C. Froese-Fischer, T. Brage, and P. Johnsson. Computational
+		Atomic Structure: An MCHF Approach. Taylor \& Francis, 1997.
+		\bibitem{Cam} J. M. Thijssen. Computational Physics (2. wyd., Cambridge University Press, 2007)
+	\end{thebibliography}
+	
+\end{document}
